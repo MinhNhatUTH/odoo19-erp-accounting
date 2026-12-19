@@ -1,7 +1,0 @@
-.env
-config/odoo.conf
-backups/
-__pycache__/
-*.py[cod]
-.DS_Store
-.vscode/
