@@ -2,6 +2,6 @@
 <odoo>
     <record id="group_student" model="res.groups">
         <field name="name">Accounting Student</field>
-        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
 </odoo>

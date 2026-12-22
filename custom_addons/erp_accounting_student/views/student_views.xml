@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <!-- Views and menus for custom accounting & AI review models (Sprint 2+) -->
+    </data>
+</odoo>
