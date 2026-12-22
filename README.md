@@ -1,41 +1,93 @@
-# Odoo 19 Community ERP Lab
+# ERP Accounting Student — Group G (Odoo 19.0 Community)
 
-Dự án thực hành triển khai Odoo 19.0 Community và PostgreSQL 15 bằng Docker Compose, làm theo phương pháp Agile/Scrum.
+Dự án đồ án phân hệ **Kế toán (Accounting)** trên nền tảng **Odoo 19.0 Community** và **PostgreSQL 15**, triển khai theo quy trình Agile/Scrum và chuẩn tùy biến ERP + AI nội bộ.
 
-## Thành viên
-| Họ tên | MSSV | Vai trò | GitHub cá nhân |
+## Thông tin dự án & Jira Sync
+
+- **GitHub Repository:** https://github.com/minhnhatuth/odoo19-erp-accounting
+- **Jira Space:** `ERP Accounting Student - Group G` (Project Key: `ACC`)
+- **Addon chính:** `custom_addons/erp_accounting_student` (`depends`: `base`, `account`)
+
+### Lộ trình Epic & Sprint 0 (Tuần 1: 19/12/2026 – 26/12/2026)
+
+- **EPIC-1: Setup, G0 & Framework** *(Sprint 0 - Set Up: Chốt G0, dựng xong Git & skeleton Odoo 19.0, review xong Spec tuần 1)*
+  - `ACC-1`: Khởi tạo Git repo gốc, cấu hình nhánh & rule bảo vệ nhánh, hướng dẫn fork/PR
+  - `ACC-2`: Kiểm tra bản cài Odoo 19.0 thực tế để chốt phạm vi dependencies
+  - `ACC-3`: Soạn và chốt tài liệu G0 Policy & Scope
+  - `ACC-4`: Tạo khung skeleton module `erp_accounting_student` và cài test trên Odoo 19.0
+  - `ACC-5`: Review bản khai báo trước code (Spec) và merge PR tuần 1 của nhóm
+- **EPIC-2:** Core Accounting (`ACC-MF-01..05`, `ACC-RQ-CORE-01..05`)
+- **EPIC-3:** AI-01 Bank Reconciliation Ranking (`ACC-MF-06`, `ACC-AI-01`)
+- **EPIC-4:** AI-02 Cashflow Forecast (`ACC-MF-07`, `ACC-AI-02`)
+
+## Thành viên nhóm
+
+| Họ tên | MSSV | Vai trò | GitHub |
 |---|---|---|---|
-| Nguyễn Minh Nhật | 070206006644 | Nhóm trưởng, Scrum Master | [MinhNhatUTH](https://github.com/MinhNhatUTH) |
-| ĐIỀN_HỌ_TÊN_KIÊN | ĐIỀN_MSSV | Phát triển addon | [ĐIỀN_USERNAME](https://github.com/ĐIỀN_USERNAME) |
-| Hồ Khải Minh | 080207011508 | Nghiệp vụ ERP và kiểm thử | [minhphethuoc0507-cyber](https://github.com/minhphethuoc0507-cyber) |
+| Nguyễn Minh Nhật | 070206006644 | Nhóm trưởng (Leader), Scrum Master | [@MinhNhatUTH](https://github.com/MinhNhatUTH) |
+| Hồ Khải Minh | 080207011508 | Nghiệp vụ ERP và Kiểm thử | [@minhphethuoc0507-cyber](https://github.com/minhphethuoc0507-cyber) |
+| Thành viên phát triển addon | Cập nhật MSSV | Phát triển addon & AI | Cập nhật GitHub |
 
-## Liên kết dự án
-- GitHub nhóm (repo này): https://github.com/MinhNhatUTH/odoo-erp-19-community
-- Jira board: [https://nhomg-odoo-erp.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog](https://nhomg-odoo-erp.atlassian.net/jira/software/projects/SCRUM/summary)
-- Sprint 0: 10/12/2026 – 15/12/2026 (thiết lập Jira/GitHub, dựng môi trường Docker, nộp bài tuần 1)
+## Yêu cầu môi trường
 
-## Yêu cầu
-Docker Desktop, Git, VS Code, trình duyệt. Đã chạy thử trên Windows với Docker Desktop.
+- Docker Desktop + Docker Compose
+- Git
+- Python 3.12+ (nếu chạy script/test ngoài container)
 
-## Cách chạy
-1. Clone repo về máy.
-2. Copy `.env.example` thành `.env`, đổi `ODOO_DB_PASSWORD`.
-3. Copy `config/odoo.conf.example` thành `config/odoo.conf`, đổi `admin_passwd` (khác mật khẩu DB). Hai file này không được commit.
-4. Chạy `docker compose up -d`, kiểm tra bằng `docker compose ps` (db healthy, web Up).
-5. Mở http://localhost:8069, tạo database `odoo_lab`, bỏ chọn Demo Data.
-6. Chờ khoảng 1 phút sau mỗi lần khởi động lại để Odoo sẵn sàng. Không dùng `docker compose down -v` vì sẽ xóa dữ liệu.
+## Khởi chạy nhanh với Docker Compose
+
+1. Clone repository về máy:
+   ```bash
+   git clone https://github.com/minhnhatuth/odoo19-erp-accounting.git
+   cd odoo19-erp-accounting
+   ```
+2. Tạo file cấu hình cục bộ (không commit lên Git):
+   - Copy `.env.example` thành `.env`, đặt `ODOO_DB_PASSWORD`.
+   - Copy `config/odoo.conf.example` thành `config/odoo.conf`, đặt `admin_passwd` khác mật khẩu DB.
+3. Khởi động container:
+   ```bash
+   docker compose up -d
+   docker compose ps
+   ```
+   Kiểm tra `db` ở trạng thái `healthy` và `web` đang chạy trên `http://127.0.0.1:8069`.
+4. Cài đặt và chạy test skeleton `erp_accounting_student`:
+   ```bash
+   docker exec odoo-lab-web-1 odoo --stop-after-init --http-port=8071 -d acc_test -u erp_accounting_student --test-enable --test-tags /erp_accounting_student
+   ```
+   *(Lưu ý: không dùng `docker compose down -v` nếu muốn giữ database và filestore.)*
 
 ## Cấu trúc thư mục
-- `compose.yaml`, `.env.example`, `config/odoo.conf.example`: cấu hình triển khai
-- `addons/`: module tùy chỉnh (các lab sau)
-- `docs/`: tài liệu; `docs/images/`: ảnh minh chứng; `docs/retro/`: bản ghi retrospective
 
-## Quy ước làm việc
-- Mỗi task Jira làm trên một branch riêng: `SCRUM-n-mo-ta`.
-- Commit viết dạng `SCRUM-n: noi dung`.
-- Mọi thay đổi vào `main` đều qua Pull Request có người review.
+```text
+GroupG_Accounting/
+├── .github/
+│   └── PULL_REQUEST_TEMPLATE.md      # Mẫu PR đồng bộ Jira ACC-n
+├── config/
+│   └── odoo.conf.example             # Mẫu cấu hình Odoo 19.0
+├── custom_addons/
+│   └── erp_accounting_student/       # Skeleton addon Odoo 19.0
+├── docs/
+│   ├── ACC-2_ODOO_ENV_CHECK.md       # Báo cáo kiểm tra Odoo 19.0 & dependencies
+│   ├── DATA_DICTIONARY.md            # Từ điển dữ liệu native & custom
+│   ├── DEPLOYMENT.md                 # Hướng dẫn triển khai, backup & test
+│   ├── G0.md                         # Tài liệu G0 Policy & Scope (ACC-3)
+│   ├── GIT_WORKFLOW.md               # Quy trình nhánh, fork/PR & bảo vệ nhánh (ACC-1)
+│   ├── ROLE_MATRIX.md                # Ma trận phân quyền & effective groups
+│   ├── SPEC_PRECODE.md               # Bản khai báo trước code (ACC-5)
+│   ├── SPRINT0_SYNC.md               # Bảng đối chiếu trạng thái Sprint 0 với Jira
+│   ├── SRS.md                        # Đặc tả yêu cầu phần mềm (FR/MF/RQ/AC)
+│   ├── SWD.md                        # Kiến trúc phần mềm & ranh giới AI nội bộ
+│   └── TEST_PLAN.md                  # Kế hoạch kiểm thử & tiêu chí nghiệm thu
+├── .env.example                      # Mẫu biến môi trường Docker
+├── .gitignore
+├── compose.yaml                      # Docker Compose (odoo:19.0 + postgres:15)
+├── CONTRIBUTING.md                   # Hướng dẫn đóng góp & Definition of Done
+└── README.md
+```
 
-## Definition of Done
-- Chạy được trên Docker sạch, không lỗi.
-- Có test đạt theo yêu cầu của task.
-- Đã qua Pull Request và review.
+## Quy ước làm việc & Definition of Done
+
+Xem chi tiết tại [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) và [CONTRIBUTING.md](CONTRIBUTING.md):
+- Mỗi task Jira làm trên branch riêng từ `dev` hoặc `main` (hoặc fork cá nhân): `ACC-<n>-mo-ta-ngan`.
+- Commit theo chuẩn: `ACC-<n>: mo ta ngan gon`.
+- Mọi thay đổi vào `main` đều qua Pull Request, đính kèm bằng chứng test, và chỉ Leader review/merge.
