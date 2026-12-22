@@ -1,0 +1,11 @@
+.env
+config/odoo.conf
+__pycache__/
+*.py[cod]
+*$py.class
+.vscode/
+.idea/
+.DS_Store
+backups/
+filestore/
+*.log
