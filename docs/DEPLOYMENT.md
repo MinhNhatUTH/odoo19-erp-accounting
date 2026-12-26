@@ -1,32 +1,49 @@
-# DEPLOYMENT — Hướng dẫn triển khai, nâng cấp & sao lưu
+# Hướng dẫn triển khai & Kiểm thử (`erp_accounting_student`)
 
-## 1. Khởi tạo môi trường từ checkout sạch
+## 1. Yêu cầu môi trường
+- Docker Desktop (Docker Engine + Docker Compose v2).
+- Image sử dụng: `odoo:19.0` và `postgres:15` (đã khóa trong `compose.yaml`).
+- Mạng nội bộ: Web bind về `127.0.0.1:${ODOO_PORT}:8069`; AI model server (khi bật ở Sprint 2–3) chỉ giao tiếp trong internal network của Docker Compose, không gọi API bên thứ ba.
 
-1. Copy `.env.example` -> `.env`, đặt `ODOO_DB_PASSWORD`.
-2. Copy `config/odoo.conf.example` -> `config/odoo.conf`, đặt `admin_passwd` (khác mật khẩu DB).
-3. Khởi động stack:
-   ```bash
-   docker compose up -d
-   docker compose ps
-   ```
-4. Truy cập `http://127.0.0.1:8069` để quản lý database (`odoo_lab` hoặc `acc_test`), **không** chọn Demo Data cho database chính.
+## 2. Khởi tạo cấu hình lần đầu
 
-## 2. Cài đặt / Nâng cấp & Test module `erp_accounting_student`
+Từ thư mục gốc `GroupG_Accounting`:
 
-- Cài mới trên database test:
-  ```bash
-  docker exec odoo-lab-web-1 odoo --stop-after-init --http-port=8071 -d acc_test -i erp_accounting_student --test-enable --test-tags /erp_accounting_student
+```powershell
+Copy-Item .env.example .env
+Copy-Item config/odoo.conf.example config/odoo.conf
+docker compose up -d
+```
+
+Truy cập giao diện Odoo tại `http://127.0.0.1:8069`.
+
+## 3. Cài mới (Install) và Nâng cấp (Upgrade) Module qua CLI
+
+- **Cài mới add-on trên database kiểm thử `erp_acc_test`:**
+  ```powershell
+  docker compose run --rm web odoo -d erp_acc_test -i erp_accounting_student --stop-after-init
   ```
-- Nâng cấp khi sửa code/XML:
-  ```bash
-  docker exec odoo-lab-web-1 odoo --stop-after-init --http-port=8071 -d acc_test -u erp_accounting_student --test-enable --test-tags /erp_accounting_student
+
+- **Nâng cấp add-on sau khi sửa code/XML (không dùng uninstall để rollback dữ liệu):**
+  ```powershell
+  docker compose run --rm web odoo -d erp_acc_test -u erp_accounting_student --stop-after-init
   ```
 
-## 3. Lưu ý giữ dữ liệu & Backup
+## 4. Chạy bộ kiểm thử tự động (Unit & Security Tests)
 
-- **Tuyệt đối không** chạy `docker compose down -v` nếu muốn giữ `db_data` và `odoo_data`.
-- Backup PostgreSQL nhanh:
-  ```bash
-  docker exec odoo-lab-db-1 pg_dump -U odoo -Fc acc_test > backups/acc_test.dump
-  ```
-- Không dùng uninstall module để ẩn tính năng hay rollback dữ liệu nghiệp vụ.
+Mọi PR gửi về cho Leader bắt buộc chạy pass toàn bộ test của module:
+
+```powershell
+docker compose run --rm web odoo -d erp_acc_test -i erp_accounting_student --test-enable --test-tags /erp_accounting_student --stop-after-init
+```
+
+Khi cập nhật trên DB đã cài sẵn:
+
+```powershell
+docker compose run --rm web odoo -d erp_acc_test -u erp_accounting_student --test-enable --test-tags /erp_accounting_student --stop-after-init
+```
+
+## 5. Tạm ngưng tính năng Custom (Feature Toggle)
+
+- Theo yêu cầu đề bài, khi cần tạm ngưng các thao tác mở rộng của `erp_accounting_student`, quản trị viên chỉnh System Parameter `erp_accounting_student.feature_enabled = False` (mặc định `True`).
+- Khi tắt cờ này, các action mở rộng của module sẽ chặn thao tác mới có thông báo rõ ràng tại server, **tuyệt đối không gỡ cài đặt (uninstall) module** làm mất dữ liệu lịch sử/audit.

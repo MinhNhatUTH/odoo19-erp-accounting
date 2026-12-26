@@ -3,9 +3,16 @@ config/odoo.conf
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
+.coverage
+htmlcov/
 .vscode/
 .idea/
 .DS_Store
 backups/
 filestore/
 *.log
+ai_artifacts/raw_data/
+ai_artifacts/checkpoints/*.pt
+ai_artifacts/checkpoints/*.bin
+ai_artifacts/checkpoints/*.onnx
