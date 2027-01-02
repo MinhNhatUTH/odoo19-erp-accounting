@@ -11,6 +11,7 @@
         'security/ir.model.access.csv',
         'security/rules.xml',
         'views/student_views.xml',
+        'views/payment_mf03_views.xml',
     ],
     'demo': [
         'demo/student_demo.xml',
