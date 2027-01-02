@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_payment_form_mf03" model="ir.ui.view">
+        <field name="name">account.payment.form.mf03</field>
+        <field name="model">account.payment</field>
+        <field name="inherit_id" ref="account.view_account_payment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_post']" position="attributes">
+                <attribute name="invisible" add="(partner_type == 'supplier' and payment_type == 'outbound')" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_validate']" position="attributes">
+                <attribute name="invisible" add="(partner_type == 'supplier' and payment_type == 'outbound')" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_draft']" position="attributes">
+                <attribute name="invisible" add="(partner_type == 'supplier' and payment_type == 'outbound')" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_cancel']" position="attributes">
+                <attribute name="invisible" add="(partner_type == 'supplier' and payment_type == 'outbound')" separator=" or "/>
+            </xpath>
+            <xpath expr="//header/button[@name='action_post']" position="after">
+                <button name="action_submit_approval" type="object" string="Gửi duyệt chi"
+                        class="oe_highlight" groups="erp_accounting_student.group_accountant_staff"
+                        invisible="partner_type != 'supplier' or payment_type != 'outbound' or state != 'draft' or approval_state != 'draft'"/>
+                <button name="action_approve_payment" type="object" string="Duyệt chi"
+                        class="oe_highlight" groups="erp_accounting_student.group_accountant_staff"
+                        invisible="partner_type != 'supplier' or payment_type != 'outbound' or approval_state != 'pending'"/>
+                <button name="action_reject_payment" type="object" string="Từ chối duyệt"
+                        groups="erp_accounting_student.group_chief_accountant"
+                        invisible="partner_type != 'supplier' or payment_type != 'outbound' or approval_state != 'pending'"/>
+                <button name="action_confirm_bank" type="object" string="Xác nhận ngân hàng &amp; phân bổ"
+                        class="oe_highlight" groups="erp_accounting_student.group_chief_accountant"
+                        invisible="partner_type != 'supplier' or payment_type != 'outbound' or approval_state != 'approved' or bank_confirmation_state == 'confirmed'"
+                        confirm="Đã kiểm tra chứng từ ngân hàng và xác nhận tiền thực tế đã chi?"/>
+            </xpath>
+            <xpath expr="//group[@name='main_group']//field[@name='amount']" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='main_group']//field[@name='currency_id']" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='main_group']//field[@name='date']" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='main_group']//field[@name='journal_id']" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='main_group']//field[@name='payment_method_line_id']" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='main_group']//field[@name='payment_type']" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='main_group']//field[@name='memo']" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="(//group[@name='main_group']//field[@name='partner_id'])[1]" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="(//group[@name='main_group']//field[@name='partner_id'])[2]" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="(//group[@name='main_group']//field[@name='partner_bank_id'])[1]" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="(//group[@name='main_group']//field[@name='partner_bank_id'])[2]" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="(//group[@name='main_group']//field[@name='partner_bank_id'])[3]" position="attributes">
+                <attribute name="readonly" add="(partner_type == 'supplier' and payment_type == 'outbound' and approval_state != 'draft')" separator=" or "/>
+            </xpath>
+            <xpath expr="//group[@name='main_group']" position="after">
+                <group string="MF03 — Đề nghị chi nhà cung cấp"
+                       invisible="partner_type != 'supplier' or payment_type != 'outbound'">
+                    <group>
+                        <field name="approval_state" widget="badge"/>
+                        <field name="bank_confirmation_state" widget="badge"/>
+                        <field name="version_no"/>
+                        <field name="mf03_is_advance" readonly="approval_state != 'draft'"/>
+                        <field name="mf03_bill_id" readonly="approval_state != 'draft'"
+                               invisible="mf03_is_advance" options="{'no_create': True}"/>
+                        <field name="mf03_open_amount" invisible="mf03_is_advance"/>
+                        <field name="payment_proof_key" readonly="approval_state != 'draft'"/>
+                        <field name="mf03_allocated_amount"/>
+                    </group>
+                    <group>
+                        <field name="submitted_by_id"/>
+                        <field name="submitted_at"/>
+                        <field name="approved_by_id"/>
+                        <field name="approved_at"/>
+                        <field name="mf03_confirmed_by_id"/>
+                        <field name="mf03_confirmed_at"/>
+                        <field name="mf03_approval_note" readonly="approval_state not in ('draft', 'pending')"/>
+                        <field name="reject_reason" readonly="approval_state != 'pending'"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
